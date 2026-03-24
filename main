@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>90-Day Growth Strategy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0b;
+    --bg2: #111114;
+    --bg3: #18181c;
+    --bg4: #202025;
+    --line: rgba(255,255,255,0.07);
+    --line2: rgba(255,255,255,0.12);
+    --line3: rgba(255,255,255,0.2);
+    --text: #e8e6e0;
+    --muted: #8a8880;
+    --faint: #4a4845;
+    --p1: #2dbd8a;   /* teal-green */
+    --p1d: #1a7a5a;
+    --p1bg: rgba(45,189,138,0.08);
+    --p1line: rgba(45,189,138,0.25);
+    --p2: #e0a040;   /* amber */
+    --p2d: #a07020;
+    --p2bg: rgba(224,160,64,0.08);
+    --p2line: rgba(224,160,64,0.25);
+    --p3: #e05050;   /* red */
+    --p3d: #a03030;
+    --p3bg: rgba(224,80,80,0.08);
+    --p3line: rgba(224,80,80,0.25);
+    --blue: #5b9cf6;
+    --bluebg: rgba(91,156,246,0.1);
+    --mono: 'DM Mono', monospace;
+    --head: 'Syne', sans-serif;
+    --body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: .4;
+  }
+
+  /* LAYOUT */
+  .shell {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .header-left {}
+  .header-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .6rem;
+  }
+  .header-title {
+    font-family: var(--head);
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.05;
+    color: var(--text);
+  }
+  .header-title em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--p1), var(--p2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: .75rem;
+    max-width: 480px;
+    line-height: 1.7;
+  }
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .phase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 5px 10px;
+    border-radius: 100px;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .phase-pill .dot { width:6px;height:6px;border-radius:50%;flex-shrink:0 }
+  .pp1 { color: var(--p1); border-color: var(--p1line); background: var(--p1bg); }
+  .pp1 .dot { background: var(--p1); }
+  .pp2 { color: var(--p2); border-color: var(--p2line); background: var(--p2bg); }
+  .pp2 .dot { background: var(--p2); }
+  .pp3 { color: var(--p3); border-color: var(--p3line); background: var(--p3bg); }
+  .pp3 .dot { background: var(--p3); }
+
+  /* ── PHASE NAV ── */
+  .phase-nav {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin-bottom: 2.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pnav {
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .8rem 1rem;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .pnav::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 0 0 10px 10px;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .pnav:hover { border-color: var(--line2); background: var(--bg3); }
+  .pnav.active { background: var(--bg3); }
+  .pnav.active.n1 { border-color: var(--p1line); }
+  .pnav.active.n1::after { background: var(--p1); opacity: 1; }
+  .pnav.active.n2 { border-color: var(--p2line); }
+  .pnav.active.n2::after { background: var(--p2); opacity: 1; }
+  .pnav.active.n3 { border-color: var(--p3line); }
+  .pnav.active.n3::after { background: var(--p3); opacity: 1; }
+  .pnav .pn-top { display:flex;align-items:center;gap:6px;margin-bottom:4px }
+  .pnav .pn-dot { width:7px;height:7px;border-radius:50%;flex-shrink:0 }
+  .n1 .pn-dot { background:var(--p1) }
+  .n2 .pn-dot { background:var(--p2) }
+  .n3 .pn-dot { background:var(--p3) }
+  .pnav .pn-days { font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em }
+  .pnav .pn-title { font-family:var(--head);font-size:14px;font-weight:600;color:var(--text) }
+  .pnav .pn-goal { font-size:11px;color:var(--muted);margin-top:2px }
+  .pnav.active .pn-title { color:#fff }
+
+  /* ── PANELS ── */
+  .phase-panel { display:none;animation:fadeUp .3s ease }
+  .phase-panel.active { display:block }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── SECTION LABELS ── */
+  .sec-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-label::before { content:''; flex:1; height:1px; background:var(--line); order:2 }
+
+  /* ── PHASE HERO ── */
+  .phase-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem;
+    align-items: start;
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg2);
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .phase-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+  }
+  .p1-hero::before { background: linear-gradient(90deg,transparent,var(--p1),transparent); }
+  .p2-hero::before { background: linear-gradient(90deg,transparent,var(--p2),transparent); }
+  .p3-hero::before { background: linear-gradient(90deg,transparent,var(--p3),transparent); }
+  .ph-icon { font-size:28px;line-height:1;padding-top:4px }
+  .ph-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid;
+    display: inline-block;
+    margin-bottom: .6rem;
+  }
+  .p1 .ph-badge { color:var(--p1);border-color:var(--p1line);background:var(--p1bg) }
+  .p2 .ph-badge { color:var(--p2);border-color:var(--p2line);background:var(--p2bg) }
+  .p3 .ph-badge { color:var(--p3);border-color:var(--p3line);background:var(--p3bg) }
+  .ph-title { font-family:var(--head);font-size:22px;font-weight:700;color:#fff;margin-bottom:.4rem }
+  .ph-desc { font-size:13px;color:var(--muted);line-height:1.7 }
+
+  /* ── WORKSTREAM GRID ── */
+  .ws-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:2rem }
+  .ws-card {
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all .18s;
+    position: relative;
+  }
+  .ws-card:hover { border-color:var(--line2);background:var(--bg3) }
+  .ws-card.open { border-color:var(--line3) }
+  .ws-card .wc-track { font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--faint);margin-bottom:6px }
+  .ws-card h3 { font-family:var(--head);font-size:15px;font-weight:600;color:#fff;margin-bottom:4px }
+  .ws-card .wc-preview { font-size:12px;color:var(--muted) }
+  .ws-card .wc-toggle { position:absolute;top:1rem;right:1rem;width:18px;height:18px;border-radius:4px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);transition:transform .2s }
+  .ws-card.open .wc-toggle { transform:rotate(45deg);border-color:var(--line3);color:var(--text) }
+  .wc-detail { display:none;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--line) }
+  .ws-card.open .wc-detail { display:block }
+  .wc-item { display:flex;gap:8px;margin-bottom:.5rem;font-size:12px;color:var(--muted);line-height:1.5 }
+  .wc-item::before { content:'→';color:var(--faint);flex-shrink:0;font-family:var(--mono) }
+
+  /* ── FUNNEL BARS ── */
+  .funnel-wrap { margin-bottom:2rem }
+  .funnel-row { display:flex;align-items:center;gap:12px;margin-bottom:8px }
+  .funnel-stage { font-size:11px;font-family:var(--mono);color:var(--muted);min-width:80px }
+  .funnel-track { flex:1;height:26px;background:var(--bg3);border-radius:5px;overflow:hidden;border:1px solid var(--line) }
+  .funnel-fill { height:100%;border-radius:5px;display:flex;align-items:center;padding-left:10px;transition:width .8s cubic-bezier(.4,0,.2,1) }
+  .funnel-fill span { font-size:11px;font-weight:500;color:rgba(255,255,255,.8) }
+  .funnel-stat { font-size:11px;font-family:var(--mono);color:var(--muted);min-width:36px;text-align:right }
+  .drop-tag { font-size:10px;padding:2px 6px;border-radius:3px;background:rgba(224,80,80,.12);color:#e05050;font-family:var(--mono) }
+  .funnel-note { font-size:11px;color:var(--faint);margin-top:.5rem;font-style:italic }
+
+  /* ── BUDGET BARS ── */
+  .budget-wrap { margin-bottom:2rem }
+  .budget-row { display:flex;align-items:center;gap:12px;margin-bottom:8px }
+  .budget-label { font-size:12px;color:var(--muted);min-width:70px }
+  .budget-track { flex:1;height:24px;background:var(--bg3);border-radius:4px;overflow:hidden;border:1px solid var(--line) }
+  .budget-fill { height:100%;border-radius:4px;display:flex;align-items:center;padding-left:10px }
+  .budget-fill span { font-size:11px;font-weight:500;color:rgba(255,255,255,.75) }
+  .budget-pct { font-family:var(--mono);font-size:12px;font-weight:500;min-width:36px;text-align:right }
+
+  /* ── TEST ENGINE ── */
+  .test-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:2rem }
+  .test-cell { background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.9rem }
+  .tc-head { font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;padding-bottom:.5rem;border-bottom:1px solid var(--line) }
+  .tc-item { font-size:12px;color:var(--muted);padding:3px 0;display:flex;align-items:center;gap:6px }
+  .tc-item::before { content:'';width:4px;height:4px;border-radius:50%;background:var(--p2);flex-shrink:0 }
+
+  /* ── FLOW CHAIN ── */
+  .flow-chain { display:flex;align-items:center;flex-wrap:wrap;gap:0;margin-bottom:1rem;overflow-x:auto;padding-bottom:4px }
+  .fc-box { min-width:80px;padding:.45rem .75rem;background:var(--bg2);border:1px solid var(--line);border-radius:7px;font-size:11px;font-weight:500;color:var(--text);text-align:center;white-space:nowrap;flex-shrink:0 }
+  .fc-box.accent { border-color:var(--p3line);color:var(--p3);background:var(--p3bg) }
+  .fc-box.green { border-color:var(--p1line);color:var(--p1);background:var(--p1bg) }
+  .fc-arr { color:var(--faint);padding:0 5px;font-size:14px;flex-shrink:0 }
+  .fc-op { color:var(--muted);font-size:12px;padding:0 5px;font-style:italic;flex-shrink:0 }
+
+  /* ── REPORTING CADENCE ── */
+  .cadence-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:2rem }
+  .cad-card { background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:1rem }
+  .cad-head { font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;padding-bottom:.5rem;border-bottom:1px solid var(--line) }
+  .cad-item { font-size:12px;color:var(--muted);padding:3px 0 }
+
+  /* ── AUTOMATION RULES ── */
+  .rule-table { margin-bottom:2rem }
+  .rule-row { display:flex;align-items:center;gap:10px;padding:.65rem 0;border-bottom:1px solid var(--line);font-size:12px }
+  .rule-row:last-child { border:none }
+  .rule-type { font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:3px;font-weight:500;flex-shrink:0;min-width:50px;text-align:center }
+  .rt-rule { background:var(--bluebg);color:var(--blue);border:1px solid rgba(91,156,246,.2) }
+  .rt-alert { background:var(--p3bg);color:var(--p3);border:1px solid var(--p3line) }
+  .rule-if { color:var(--muted);flex:1 }
+  .rule-then { font-weight:500;color:var(--text);flex:1 }
+  .rule-arr { color:var(--faint);font-family:var(--mono) }
+
+  /* ── FORECAST CARDS ── */
+  .forecast-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem }
+  .fc-card { background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.9rem;text-align:center }
+  .fcc-val { font-family:var(--mono);font-size:17px;font-weight:500;margin-bottom:4px }
+  .fcc-label { font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted) }
+
+  /* ── OUTPUT DOC ── */
+  .output-doc { background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:1.25rem;margin-bottom:2rem }
+  .od-label { font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem }
+  .od-title { font-family:var(--head);font-size:16px;font-weight:600;color:#fff;margin-bottom:.75rem }
+  .od-pills { display:flex;flex-wrap:wrap;gap:6px }
+  .od-pill { font-size:11px;padding:3px 10px;border-radius:100px;background:var(--bg3);border:1px solid var(--line);color:var(--muted) }
+
+  /* ── SUCCESS METRICS ── */
+  .success-section { margin-top:3rem;padding-top:2rem;border-top:1px solid var(--line) }
+  .success-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:1.25rem }
+  .sg-card {
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    transition: border-color .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .sg-card::after { content:'';position:absolute;bottom:0;left:0;right:0;height:2px;opacity:.5 }
+  .sg-card:nth-child(1)::after { background:var(--p1) }
+  .sg-card:nth-child(2)::after { background:var(--blue) }
+  .sg-card:nth-child(3)::after { background:var(--p2) }
+  .sg-card:nth-child(4)::after { background:var(--p3) }
+  .sg-val { font-family:var(--head);font-size:20px;font-weight:700;color:#fff;margin-bottom:4px }
+  .sg-label { font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px }
+  .sg-target { font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:3px;background:var(--bg3);color:var(--faint);display:inline-block }
+
+  /* ── SECTION DIVIDER ── */
+  .div { height:1px;background:var(--line);margin:2rem 0 }
+
+  /* NOTE TEXT */
+  .note { font-size:11px;color:var(--faint);font-style:italic;margin-bottom:1rem }
+
+  /* RESPONSIVE */
+  @media(max-width:700px){
+    .success-grid,.forecast-grid,.test-grid,.cadence-grid{ grid-template-columns:repeat(2,1fr) }
+    .phase-nav { grid-template-columns:1fr;gap:6px }
+    .phase-hero { grid-template-columns:1fr }
+    .ph-icon { display:none }
+    .header-right { display:none }
+    .site-header { flex-direction:column;align-items:flex-start }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-left">
+      <div class="header-eyebrow">Performance Marketing · Growth Strategy</div>
+      <h1 class="header-title">90-Day<br><em>Scale Plan</em></h1>
+      <p class="header-sub">A systematic execution framework connecting audit depth to controlled scale to machine-level systemization.</p>
+    </div>
+    <div class="header-right">
+      <div class="phase-pill pp1"><span class="dot"></span>Days 1–30 · Deep Dive</div>
+      <div class="phase-pill pp2"><span class="dot"></span>Days 31–60 · Scale</div>
+      <div class="phase-pill pp3"><span class="dot"></span>Days 61–90 · Machine</div>
+    </div>
+  </header>
+
+  <!-- PHASE NAV -->
+  <nav class="phase-nav">
+    <button class="pnav n1 active" onclick="switchPhase(1)">
+      <div class="pn-top"><span class="pn-dot"></span><span class="pn-days">01 — 30</span></div>
+      <div class="pn-title">Deep Dive & Audit</div>
+      <div class="pn-goal">Find what breaks at 3× scale</div>
+    </button>
+    <button class="pnav n2" onclick="switchPhase(2)">
+      <div class="pn-top"><span class="pn-dot"></span><span class="pn-days">31 — 60</span></div>
+      <div class="pn-title">Controlled Scaling</div>
+      <div class="pn-goal">Scale with guardrails on</div>
+    </button>
+    <button class="pnav n3" onclick="switchPhase(3)">
+      <div class="pn-top"><span class="pn-dot"></span><span class="pn-days">61 — 90</span></div>
+      <div class="pn-title">Aggressive Scale</div>
+      <div class="pn-goal">Turn it into a machine</div>
+    </button>
+  </nav>
+
+  <!-- ════════════════ PHASE 1 ════════════════ -->
+  <div class="phase-panel active" id="panel1">
+
+    <div class="phase-hero p1 p1-hero">
+      <div>
+        <div class="ph-badge">Phase 1 · Days 1–30</div>
+        <div class="ph-title">Deep Dive & Audit</div>
+        <div class="ph-desc">Build full understanding of the system before touching any scale levers. Every assumption gets tested. Every bottleneck gets documented.</div>
+      </div>
+      <div class="ph-icon">🔬</div>
+    </div>
+
+    <div class="sec-label">Four workstreams</div>
+    <div class="ws-grid">
+      <div class="ws-card" onclick="toggleWS(this)">
+        <div class="wc-track">Track 01</div>
+        <h3>Account Audit</h3>
+        <div class="wc-preview">Campaign structure · Budget allocation · Funnel metrics</div>
+        <div class="wc-toggle">+</div>
+        <div class="wc-detail">
+          <div class="wc-item">Map every live campaign by objective, spend, and ownership</div>
+          <div class="wc-item">Document budget concentration risk — flag any campaign holding >20% of spend</div>
+          <div class="wc-item">Tag campaigns by funnel stage: awareness, consideration, conversion</div>
+          <div class="wc-item">Identify structural debt: overlapping audiences, redundant ad sets, zombie campaigns</div>
+        </div>
+      </div>
+      <div class="ws-card" onclick="toggleWS(this)">
+        <div class="wc-track">Track 02</div>
+        <h3>Creative Audit</h3>
+        <div class="wc-preview">Top performers · Fatigue cycles · Missing angles</div>
+        <div class="wc-toggle">+</div>
+        <div class="wc-detail">
+          <div class="wc-item">Pull top 20 creatives by CVR, not just CTR — these aren't always the same</div>
+          <div class="wc-item">Map frequency curves vs performance drop-off — locate the fatigue cliff</div>
+          <div class="wc-item">Identify missing angles: competitor messaging, emotional triggers, unserved formats</div>
+          <div class="wc-item">Classify hooks: problem-aware, solution-aware, curiosity-led, offer-first</div>
+        </div>
+      </div>
+      <div class="ws-card" onclick="toggleWS(this)">
+        <div class="wc-track">Track 03</div>
+        <h3>Funnel Analysis</h3>
+        <div class="wc-preview">CTR → CVR → Purchase drop-offs</div>
+        <div class="wc-toggle">+</div>
+        <div class="wc-detail">
+          <div class="wc-item">Map the full conversion chain with actual numbers at each stage</div>
+          <div class="wc-item">Find the largest absolute revenue loss — is it at CTR, CVR, or checkout?</div>
+          <div class="wc-item">Segment by device, geo, audience type, and creative format</div>
+          <div class="wc-item">Build a heat map of where drop-offs spike under higher spend conditions</div>
+        </div>
+      </div>
+      <div class="ws-card" onclick="toggleWS(this)">
+        <div class="wc-track">Track 04</div>
+        <h3>Attribution Audit</h3>
+        <div class="wc-preview">BigQuery · Internal model · Truth gaps</div>
+        <div class="wc-toggle">+</div>
+        <div class="wc-detail">
+          <div class="wc-item">Reconcile: platform reported revenue vs BigQuery vs internal system</div>
+          <div class="wc-item">Identify which channels are over-claiming conversion credit</div>
+          <div class="wc-item">Document lookback windows and attribution model currently in use</div>
+          <div class="wc-item">Map data latency — how long until a conversion appears in reporting?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="div"></div>
+    <div class="sec-label">Current funnel — diagnostic baseline</div>
+
+    <div class="funnel-wrap">
+      <div class="funnel-row">
+        <div class="funnel-stage">Impressions</div>
+        <div class="funnel-track"><div class="funnel-fill" style="width:100%;background:#185fa5"><span>100%</span></div></div>
+        <div class="funnel-stat" style="color:var(--muted)">baseline</div>
+      </div>
+      <div class="funnel-row">
+        <div class="funnel-stage">CTR</div>
+        <div class="funnel-track"><div class="funnel-fill" style="width:42%;background:#2d7dcb"><span>~2.4%</span></div></div>
+        <div class="funnel-stat"><span class="drop-tag">↓58%</span></div>
+      </div>
+      <div class="funnel-row">
+        <div class="funnel-stage">CVR</div>
+        <div class="funnel-track"><div class="funnel-fill" style="width:26%;background:var(--p1d)"><span>~8.1%</span></div></div>
+        <div class="funnel-stat"><span class="drop-tag">↓38%</span></div>
+      </div>
+      <div class="funnel-row">
+        <div class="funnel-stage">Purchase</div>
+        <div class="funnel-track"><div class="funnel-fill" style="width:10%;background:var(--p1)"><span>~2.1%</span></div></div>
+        <div class="funnel-stat"><span class="drop-tag">↓74%</span></div>
+      </div>
+    </div>
+    <p class="note">Placeholder rates — replace with actuals from your audit. The biggest relative drop is your first optimization target.</p>
+
+    <div class="div"></div>
+    <div class="sec-label">Phase deliverable</div>
+    <div class="output-doc">
+      <div class="od-label">Output document</div>
+      <div class="od-title">📄 "What breaks at 3× scale"</div>
+      <div class="od-pills">
+        <div class="od-pill">CAC floor estimate</div>
+        <div class="od-pill">Creative fatigue rate</div>
+        <div class="od-pill">Attribution delta</div>
+        <div class="od-pill">Structural bottlenecks</div>
+        <div class="od-pill">Funnel weak points</div>
+        <div class="od-pill">Data trust index</div>
+        <div class="od-pill">Scale-readiness score</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════ PHASE 2 ════════════════ -->
+  <div class="phase-panel" id="panel2">
+
+    <div class="phase-hero p2 p2-hero">
+      <div>
+        <div class="ph-badge">Phase 2 · Days 31–60</div>
+        <div class="ph-title">Controlled Scaling</div>
+        <div class="ph-desc">Start scaling with guardrails on. Every dollar has a mandate. Every test has a hypothesis. Nothing moves without signal.</div>
+      </div>
+      <div class="ph-icon">📐</div>
+    </div>
+
+    <div class="sec-label">Budget allocation framework</div>
+    <div class="budget-wrap">
+      <div class="budget-row">
+        <div class="budget-label">Core (70%)</div>
+        <div class="budget-track"><div class="budget-fill" style="width:70%;background:var(--p1)"><span>Proven campaigns only</span></div></div>
+        <div class="budget-pct" style="color:var(--p1)">70%</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-label">Test (20%)</div>
+        <div class="budget-track"><div class="budget-fill" style="width:20%;background:var(--p2)"><span>New creatives / audiences</span></div></div>
+        <div class="budget-pct" style="color:var(--p2)">20%</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-label">Explore (10%)</div>
+        <div class="budget-track"><div class="budget-fill" style="width:10%;background:var(--p3)"><span>New channels</span></div></div>
+        <div class="budget-pct" style="color:var(--p3)">10%</div>
+      </div>
+    </div>
+    <p class="note">Migrate winners: Explore → Test → Core as confidence builds. No single campaign holds >30% of Core budget.</p>
+
+    <div class="div"></div>
+    <div class="sec-label">Creative testing engine</div>
+    <div class="test-grid">
+      <div class="test-cell">
+        <div class="tc-head">Hook testing</div>
+        <div class="tc-item">Problem-first</div>
+        <div class="tc-item">Curiosity lead</div>
+        <div class="tc-item">Social proof</div>
+        <div class="tc-item">Offer-first</div>
+      </div>
+      <div class="test-cell">
+        <div class="tc-head">Format testing</div>
+        <div class="tc-item">Static image</div>
+        <div class="tc-item">UGC video</div>
+        <div class="tc-item">Carousel</div>
+        <div class="tc-item">DPA / catalog</div>
+      </div>
+      <div class="test-cell">
+        <div class="tc-head">Persona testing</div>
+        <div class="tc-item">New vs repeat buyer</div>
+        <div class="tc-item">High-AOV ICP</div>
+        <div class="tc-item">Lapsed users</div>
+        <div class="tc-item">Lookalikes</div>
+      </div>
+    </div>
+
+    <div class="div"></div>
+    <div class="sec-label">Channel scaling actions</div>
+    <div class="ws-grid">
+      <div class="ws-card" onclick="toggleWS(this)">
+        <div class="wc-track">Meta</div>
+        <h3>Broaden & Expand</h3>
+        <div class="wc-preview">Audiences · Geo · Budget structure</div>
+        <div class="wc-toggle">+</div>
+        <div class="wc-detail">
+          <div class="wc-item">Broaden interest audiences → test broad/no-targeting at scale</div>
+          <div class="wc-item">Expand to Tier 2 geos with proven LTV profiles</div>
+          <div class="wc-item">Move top ASCs to CBO with dynamic budget reallocation</div>
+        </div>
+      </div>
+      <div class="ws-card" onclick="toggleWS(this)">
+        <div class="wc-track">Google</div>
+        <h3>Intent Capture</h3>
+        <div class="wc-preview">Keywords · PMAX · Brand defense</div>
+        <div class="wc-toggle">+</div>
+        <div class="wc-detail">
+          <div class="wc-item">Expand exact + phrase match on high-intent, low-CPC terms</div>
+          <div class="wc-item">Launch PMAX with asset groups segmented by persona</div>
+          <div class="wc-item">Defend brand terms — check if competitors are bidding on your brand</div>
+        </div>
+      </div>
+      <div class="ws-card" onclick="toggleWS(this)">
+        <div class="wc-track">Incrementality</div>
+        <h3>True Lift Tests</h3>
+        <div class="wc-preview">Geo splits · Channel holdouts</div>
+        <div class="wc-toggle">+</div>
+        <div class="wc-detail">
+          <div class="wc-item">Geo split tests: identical audiences, one group exposed/one held out</div>
+          <div class="wc-item">Channel holdouts: measure organic baseline before attributing to paid</div>
+          <div class="wc-item">Document iROAS for each major channel at current spend levels</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="div"></div>
+    <div class="sec-label">Reporting cadence</div>
+    <div class="cadence-grid">
+      <div class="cad-card">
+        <div class="cad-head">Daily</div>
+        <div class="cad-item">Spend vs revenue</div>
+        <div class="cad-item">CPA by channel</div>
+        <div class="cad-item">Anomaly flags</div>
+      </div>
+      <div class="cad-card">
+        <div class="cad-head">Weekly</div>
+        <div class="cad-item">CAC trend (7d MA)</div>
+        <div class="cad-item">Creative win rate</div>
+        <div class="cad-item">Incrementality deltas</div>
+      </div>
+      <div class="cad-card">
+        <div class="cad-head">Monthly</div>
+        <div class="cad-item">Predictability score</div>
+        <div class="cad-item">Channel contribution %</div>
+        <div class="cad-item">Cohort LTV update</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════ PHASE 3 ════════════════ -->
+  <div class="phase-panel" id="panel3">
+
+    <div class="phase-hero p3 p3-hero">
+      <div>
+        <div class="ph-badge">Phase 3 · Days 61–90</div>
+        <div class="ph-title">Aggressive Scale + Systemization</div>
+        <div class="ph-desc">Turn the engine into a machine. Scale with precision, reduce Meta dependency, automate kill logic, build revenue predictability.</div>
+      </div>
+      <div class="ph-icon">⚡</div>
+    </div>
+
+    <div class="sec-label">Budget scale conditions — all three must be true</div>
+    <div class="flow-chain" style="margin-bottom:.5rem">
+      <div class="fc-box green">CAC stable ±10%</div>
+      <div class="fc-op">+</div>
+      <div class="fc-box green">3+ fresh creatives</div>
+      <div class="fc-op">+</div>
+      <div class="fc-box green">CVR baseline held</div>
+      <div class="fc-arr">→</div>
+      <div class="fc-box accent">Scale budget</div>
+    </div>
+    <p class="note" style="margin-bottom:2rem">Never increase weekly spend >25% unless all three conditions are confirmed.</p>
+
+    <div class="div"></div>
+    <div class="sec-label">Creative factory pipeline</div>
+    <div class="flow-chain" style="margin-bottom:.5rem">
+      <div class="fc-box">Insight mining</div>
+      <div class="fc-arr">→</div>
+      <div class="fc-box">Brief</div>
+      <div class="fc-arr">→</div>
+      <div class="fc-box">Production</div>
+      <div class="fc-arr">→</div>
+      <div class="fc-box">Staging test</div>
+      <div class="fc-arr">→</div>
+      <div class="fc-box">Deploy</div>
+      <div class="fc-arr">→</div>
+      <div class="fc-box accent">Scale or kill</div>
+    </div>
+    <p class="note" style="margin-bottom:2rem">Target: 6–8 new concepts per week entering pipeline. 1 clear winner per fortnight graduating to Core.</p>
+
+    <div class="div"></div>
+    <div class="sec-label">Channel diversification</div>
+    <div class="ws-grid">
+      <div class="ws-card" onclick="toggleWS(this)">
+        <div class="wc-track">Reduce risk</div>
+        <h3>Lower Meta dependency</h3>
+        <div class="wc-preview">Target &lt;60% of spend on Meta by Day 90</div>
+        <div class="wc-toggle">+</div>
+        <div class="wc-detail">
+          <div class="wc-item">Track Meta % of total spend weekly — set a hard ceiling</div>
+          <div class="wc-item">Reallocate budget to Google as CVR data proves out at scale</div>
+          <div class="wc-item">Build a 30-day buffer plan for a Meta outage / policy change scenario</div>
+        </div>
+      </div>
+      <div class="ws-card" onclick="toggleWS(this)">
+        <div class="wc-track">Expand reach</div>
+        <h3>New channel bets</h3>
+        <div class="wc-preview">TikTok · YouTube · Affiliate · Native</div>
+        <div class="wc-toggle">+</div>
+        <div class="wc-detail">
+          <div class="wc-item">TikTok: test UGC/creator-led content at low CPM entry point</div>
+          <div class="wc-item">YouTube: retargeting and demand-gen for consideration stage</div>
+          <div class="wc-item">Affiliate / influencer: test CPA-based partnership deals</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="div"></div>
+    <div class="sec-label">Automation rules & kill logic</div>
+    <div class="rule-table">
+      <div class="rule-row">
+        <span class="rule-type rt-rule">Rule</span>
+        <span class="rule-if">7-day CAC &lt; target × 0.9</span>
+        <span class="rule-arr">→</span>
+        <span class="rule-then">Increase campaign budget +15% weekly</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-type rt-rule">Rule</span>
+        <span class="rule-if">Creative CTR &lt; 0.8% after 3 days</span>
+        <span class="rule-arr">→</span>
+        <span class="rule-then">Pause + flag for creative review</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-type rt-rule">Rule</span>
+        <span class="rule-if">Channel contribution &gt;65% single channel</span>
+        <span class="rule-arr">→</span>
+        <span class="rule-then">Freeze budget increase on that channel</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-type rt-alert">Alert</span>
+        <span class="rule-if">CPA spikes &gt;30% vs 7-day average</span>
+        <span class="rule-arr">→</span>
+        <span class="rule-then">Notify + pause all scaling rules</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-type rt-alert">Alert</span>
+        <span class="rule-if">CVR drops &gt;20% week-over-week</span>
+        <span class="rule-arr">→</span>
+        <span class="rule-then">Escalate to full funnel audit</span>
+      </div>
+    </div>
+
+    <div class="div"></div>
+    <div class="sec-label">Forecasting model — inputs</div>
+    <div class="forecast-grid">
+      <div class="fc-card">
+        <div class="fcc-val" style="color:var(--p1)">LTV/CAC</div>
+        <div class="fcc-label">Payback ratio</div>
+      </div>
+      <div class="fc-card">
+        <div class="fcc-val" style="color:var(--blue)">CVR×CTR</div>
+        <div class="fcc-label">Funnel efficiency</div>
+      </div>
+      <div class="fc-card">
+        <div class="fcc-val" style="color:var(--p2)">ΔCAC</div>
+        <div class="fcc-label">Scale degradation</div>
+      </div>
+      <div class="fc-card">
+        <div class="fcc-val" style="color:var(--p3)">Cohort</div>
+        <div class="fcc-label">Retention curve</div>
+      </div>
+    </div>
+    <p class="note">Goal: predict next week's revenue within ±12% variance using a spend → revenue regression updated weekly.</p>
+
+  </div>
+
+  <!-- ════════════════ SUCCESS METRICS (always visible) ════════════════ -->
+  <div class="success-section">
+    <div class="sec-label">North star metrics — valid across all 90 days</div>
+    <div class="success-grid">
+      <div class="sg-card">
+        <div class="sg-val">CAC</div>
+        <div class="sg-label">Stability</div>
+        <div class="sg-target">±10% at 3× spend</div>
+      </div>
+      <div class="sg-card">
+        <div class="sg-val">Rev ↑</div>
+        <div class="sg-label">Predictability</div>
+        <div class="sg-target">Variance &lt; 15%</div>
+      </div>
+      <div class="sg-card">
+        <div class="sg-val">30%+</div>
+        <div class="sg-label">Creative win rate</div>
+        <div class="sg-target">Of concepts tested</div>
+      </div>
+      <div class="sg-card">
+        <div class="sg-val">&lt;60%</div>
+        <div class="sg-label">Meta dependency</div>
+        <div class="sg-target">By Day 90</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchPhase(n) {
+  document.querySelectorAll('.pnav').forEach((b, i) => b.classList.toggle('active', i === n - 1));
+  document.querySelectorAll('.phase-panel').forEach((p, i) => p.classList.toggle('active', i === n - 1));
+}
+function toggleWS(el) {
+  el.classList.toggle('open');
+}
+</script>
+</body>
+</html>
